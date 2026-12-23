@@ -2,9 +2,9 @@
 
 Pre-sale property touch-up and listing-preparation service, South Orange County, CA.
 
-**Status:** Planning. No application code yet, by design. This repository currently holds the
-architecture, data model, compliance mapping, and build roadmap. Code begins once the blocking
-decisions in `docs/00-open-decisions.md` are answered.
+**Status:** Phase 0 complete — foundations. The application scaffold, configuration layer, design
+tokens, domain layer, database schema and guards, and CI are in place and verified. Public pages
+and the admin console arrive in Phases 1 and 2 (`docs/08-roadmap.md`).
 
 **Source brief:** `docs/reference/business-blueprint.md` (the uploaded blueprint, verbatim).
 Where this repo's docs disagree with the blueprint, the docs win and the disagreement is stated
@@ -27,6 +27,29 @@ explicitly — see `docs/03-compliance-to-product.md`.
 | 10 | [Cost model](docs/10-cost-model.md) | What this costs to run |
 | — | [Brand direction](brand/brand-direction.md) | Pacific Standard identity system |
 
+## Getting started
+
+```bash
+npm ci
+cp .env.example .env.local      # then fill in DATABASE_URL at minimum
+npm run db:migrate              # applies schema + guards to an empty database
+npm run check                   # typecheck, lint, 135 unit tests
+npm run dev
+```
+
+Verify the database guards actually fire (CI runs this too):
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f lib/db/verify-guards.sql
+```
+
+| Script | What it does |
+|---|---|
+| `npm run check` | typecheck + lint + tests — run before every commit |
+| `npm run db:generate` | regenerate migrations after a schema change |
+| `npm run db:migrate` | apply pending migrations |
+| `npm run test:coverage` | domain-layer coverage, thresholds enforced |
+
 ## The one-paragraph version
 
 A single Next.js application on Postgres that turns an inbound inquiry into a screened,
@@ -35,6 +58,20 @@ is not technical: California's unlicensed minor-work exemption caps an entire pr
 under $1,000 including materials, forbids permit work, and forbids employing anyone. That
 ceiling is enforced in the estimate builder, which makes the estimate builder a compliance
 control surface rather than a pricing form. See `docs/03-compliance-to-product.md`.
+
+## Where the compliance rules live in code
+
+| Rule | Code |
+|---|---|
+| Legal posture, ceiling, thresholds | `config/compliance.ts` |
+| Gate logic, structured failures | `lib/domain/gates.ts` |
+| State machines | `lib/domain/transitions.ts` |
+| Money as integer cents | `lib/domain/money.ts` |
+| Check constraints, triggers, RLS | `lib/db/migrations/0001_guards.sql` |
+| Proof the guards fire | `lib/db/verify-guards.sql` |
+| Unsupported-claim lint rule | `eslint-rules/no-unsupported-claims.mjs` |
+| Brand strings (ADR-1) | `config/brand.ts` |
+| Service area + ZIP gate | `config/service-area.ts` |
 
 ## Not legal advice
 

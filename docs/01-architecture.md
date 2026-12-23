@@ -11,7 +11,7 @@ being able to safely change anything in an afternoon*.
 
 | Layer | Choice | Why this over the alternative |
 |---|---|---|
-| Framework | **Next.js 15, App Router, TypeScript strict** | Marketing site needs static rendering for local SEO; admin needs an authed app. One framework does both, one deploy, shared types end to end. |
+| Framework | **Next.js 16, App Router, TypeScript strict** | Marketing site needs static rendering for local SEO; admin needs an authed app. One framework does both, one deploy, shared types end to end. |
 | UI | **Tailwind CSS v4 + shadcn/ui** | shadcn components are copied into the repo, not installed — no upstream breakage, full control of the design system, Radix accessibility for free. |
 | Database | **PostgreSQL (Supabase)** | Relational data with real invariants (money, state machines, audit). Supabase bundles Postgres + Auth + private Storage, replacing three vendors with one. It is plain Postgres underneath, so leaving is a `pg_dump`. |
 | ORM | **Drizzle + drizzle-kit** | SQL-first, generates readable migrations you can review before they run, thin runtime. Prisma's generated client and migration opacity are a poor fit for a schema with hand-written check constraints. |

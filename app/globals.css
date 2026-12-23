@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens from brand/brand-direction.md.
+ *
+ * Contrast, measured against `bone` (#F8F6F2):
+ *   charcoal  #24262B  ~14.9:1  — AA/AAA body
+ *   graphite  #5A6068  ~6.0:1   — AA body
+ *   tide      #2F5D63  ~6.4:1   — AA body, so links do not need to be bold
+ *   sage      #7C8C7A  ~2.8:1   — FAILS. Decorative fills only, never text.
+ */
+@theme {
+  --color-bone: #f8f6f2;
+  --color-paper: #ffffff;
+  --color-sand: #ede8e0;
+  --color-charcoal: #24262b;
+  --color-graphite: #5a6068;
+  --color-tide: #2f5d63;
+  --color-tide-deep: #234a4f;
+  --color-sage: #7c8c7a;
+  --color-success: #2f6b4f;
+  --color-caution: #8a6220;
+  --color-error: #8c2f2f;
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* 14 / 16 / 18 / 21 / 28 / 36 / 48 */
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.3125rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --text-3xl: 3rem;
+
+  --radius-card: 0.5rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bone);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /* Money must never shift width between rows on an estimate or invoice. */
+  [data-money],
+  table td:has([data-money]) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Measure cap — brand/brand-direction.md */
+  .prose-measure {
+    max-width: 68ch;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-tide);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

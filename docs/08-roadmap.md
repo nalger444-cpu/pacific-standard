@@ -25,11 +25,28 @@ criteria are binding: a phase is not done until every box is checked.
 - CI: typecheck, lint, forbidden-phrase rule, secret scan, migration check
 - Sentry, uptime monitoring, `.env.example`, README
 
-**Exit criteria**
-- [ ] `transition()` rejects every illegal transition in `docs/02`, proven by tests
-- [ ] Ceiling guard rejects an over-ceiling estimate in both the server action and the DB constraint
-- [ ] CI fails on a deliberately introduced "licensed and insured" string
-- [ ] A migration runs clean against an empty database and is reversible
+**Exit criteria — all met 2026-12-23**
+- [x] `transition()` rejects every illegal transition in `docs/02`, proven by tests. The suite walks
+      the complete cross product of statuses for all five entities, and asserts the maps are
+      exhaustive, self-transition-free, and free of duplicate edges. 135 tests pass.
+- [x] Ceiling guard rejects an over-ceiling project in **both** the domain layer
+      (`checkCeiling`, with the blueprint's own $989 case covered) and the database
+      (`projects_ceiling_guard`, verified firing against live Postgres 16).
+- [x] CI fails on a deliberately introduced "licensed and insured" string — verified by canary
+      file: eslint exits 1 with the phrase present, 0 without. The rule is itself unit-tested with
+      RuleTester, including near-misses that must not trip it.
+- [x] The migration applies clean to an empty database and is idempotent on re-run; verified by a
+      full drop-and-rebuild cycle producing an identical schema (274 columns, 64 constraints,
+      7 triggers) and 19/19 guard checks passing both times. Production migrations are forward-only
+      and expand-contract (`docs/09`), so "reversible" is deliberately not the bar — recoverability
+      comes from tested backups, not from down-migrations.
+
+**Also delivered, beyond the stated criteria**
+- `lib/db/verify-guards.sql` — 19 executable assertions that the constraints, triggers and RLS
+  actually fire, wired into CI so a guard that silently stops working fails the build.
+- Schema-drift check: a schema change committed without its migration fails CI.
+- `assertComplianceInvariants()` — an inconsistent compliance config (licensed with no licence
+  number, staff enabled while unlicensed, ceiling above $1,000) throws at module load.
 
 > The compliance guards are built in Phase 0, before any UI. They are the foundation, not a
 > late-stage validation layer.

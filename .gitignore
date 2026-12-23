@@ -11,8 +11,7 @@ dist/
 
 # environment — never commit secrets
 .env
-.env.local
-.env.*.local
+.env.*
 !.env.example
 
 # supabase local
