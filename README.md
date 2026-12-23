@@ -37,7 +37,14 @@ npm run check                   # typecheck, lint, 135 unit tests
 npm run dev
 ```
 
-Verify the database guards actually fire (CI runs this too):
+No Postgres handy? The helper script stands one up, applies migrations, and runs the 19 guard
+assertions:
+
+```bash
+./scripts/dev-db.sh verify
+```
+
+Or verify against a database you already have (CI runs exactly this):
 
 ```bash
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f lib/db/verify-guards.sql
